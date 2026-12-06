@@ -151,7 +151,13 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .dl { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; overscroll-behavior: contain; }
 .gh { padding: 12px 4px 4px; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
 .item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; }
-.item i { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; display: block; }
+.item .th { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; display: block; border: 1px solid var(--line); }
+.item.lock { opacity: 0.38; }
+.item.lock b::after { content: ' 🔒'; font-size: 11px; }
+.dtabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.dtabs::-webkit-scrollbar { display: none; }
+.dtab { flex: 0 0 auto; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); font: 600 12px var(--f-display); color: var(--dim); white-space: nowrap; }
+.dtab.on { border-color: var(--accent); color: var(--accent); background: rgba(255, 180, 84, 0.12); }
 .item span { min-width: 0; }
 .item b { display: block; font: 600 13.5px var(--f-display); }
 .item small { display: block; color: var(--dim); font-size: 11.5px; line-height: 1.3; }
@@ -163,6 +169,29 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .modes { position: fixed; inset: 0; z-index: 40; background: rgba(5, 6, 12, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   display: flex; align-items: center; justify-content: center; overflow-y: auto;
   padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(16px, env(safe-area-inset-left, 0px)); }
+.modes { align-items: flex-start; justify-content: flex-start; }
+.mbox { margin: auto; }
+.scrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mcard.sm { padding: 10px; }
+.mcard.sm b { font-size: 13.5px; }
+.mcard.sm span { font-size: 11px; }
+.quest { padding: 7px 12px 8px; display: flex; flex-direction: column; gap: 1px; }
+.quest i { font: 500 10px var(--f-mono); font-style: normal; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.quest b { font: 600 13.5px var(--f-display); text-wrap: balance; }
+.mbox h2 { margin: 10px 0 0; font: 700 15px var(--f-display); color: var(--accent); }
+.mh { display: flex; align-items: center; justify-content: space-between; }
+.srow { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 6px; }
+.sinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sinfo b { font: 700 13px var(--f-display); }
+.sinfo span { font-size: 11px; color: var(--dim); }
+.srow button { padding: 7px 9px; font-size: 12px; }
+.srow button:disabled { opacity: 0.35; }
+.set { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+.set > span { width: 112px; flex: 0 0 auto; }
+.set input[type=range] { flex: 1; min-width: 0; }
+.set b { width: 42px; text-align: right; font: 500 12px var(--f-mono); }
+.smsg { min-height: 16px; font-size: 12px; color: var(--accent); }
+.note { font-size: 12px; color: var(--dim); margin: 0; }
 .mbox { width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; }
 .mbox h1 { margin: 0; font: 700 30px var(--f-display); text-wrap: balance; }
 .mbox h1 small { font: 500 12px var(--f-mono); color: var(--accent); vertical-align: super; margin-left: 4px; }
@@ -215,6 +244,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     <div class="stat"><b id="nBh" style="color:var(--c-bh)">0</b><span>чёрные дыры</span></div>
     <div class="stat"><b id="nNb" style="color:#ff86b4">0</b><span>туманности</span></div>
   </div>
+  <div class="quest panel" id="quest" hidden><i id="qn"></i><b id="qt"></b></div>
   <div id="log" aria-live="polite"></div>
 </div>
 
@@ -224,7 +254,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 </div>
 
 <div id="hint">
-  <h1>Звёздная кузница<small>v0.7</small></h1>
+  <h1>Звёздная кузница<small>v1.0</small></h1>
   <p id="hintP">Коснитесь неба, чтобы зажечь звезду.</p>
 </div>
 
@@ -278,22 +308,56 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
 <div class="modes" id="modes">
   <div class="mbox">
-    <h1>Звёздная кузница<small>v0.7</small></h1>
-    <p>Выберите режим игры</p>
+    <h1>Звёздная кузница<small>v1.0</small></h1>
+    <h2>Режимы</h2>
+    <button class="mcard" data-m="quest"><b>Развитие</b><span>Задания сверху открывают новые объекты. Начните с облака газа.</span></button>
     <button class="mcard" data-m="classic"><b>Классика</b><span>Звёздное скопление с планетами. Карта с границами.</span></button>
-    <button class="mcard" data-m="sandbox"><b>Песочница</b><span>Пустая карта с границами. Добавляйте, удаляйте и меняйте параметры объектов.</span></button>
-    <button class="mcard" data-m="bigbang"><b>Большой взрыв</b><span>Пауза, затем взрыв: плотные облака лёгкого газа разлетаются, карта постоянно расширяется.</span></button>
+    <button class="mcard" data-m="sandbox"><b>Песочница</b><span>Пустая карта: добавляйте, удаляйте и меняйте объекты.</span></button>
+    <button class="mcard" data-m="bigbang"><b>Большой взрыв</b><span>Пауза, затем взрыв: газ разлетается, карта расширяется бесконечно.</span></button>
+    <h2>Сценарии</h2>
+    <div class="scrow">
+      <button class="mcard sm" data-s="solar"><b>Солнечная система</b><span>Солнце и 8 планет</span></button>
+      <button class="mcard sm" data-s="cluster"><b>Малое скопление</b><span>10 звёзд</span></button>
+      <button class="mcard sm" data-s="galaxy"><b>Малая галактика</b><span>90 звёзд, рукава</span></button>
+    </div>
+    <h2>Сохранения</h2>
+    <div id="saves2"></div>
+    <button class="ghost" id="mMenu" style="padding:11px">Настройки</button>
+    <button class="ghost" id="modesBack" style="padding:11px" hidden>Назад в игру</button>
+  </div>
+</div>
+<div class="modes" id="leave" hidden style="z-index:60">
+  <div class="mbox">
+    <h1 style="font-size:22px">Сохранить прогресс?</h1>
+    <p>Вы в режиме «Развитие». Автосохранение делается раз в 30 секунд, но лучше сохранить вручную.</p>
+    <div id="leaveB" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+<div class="modes" id="menu" hidden style="z-index:50">
+  <div class="mbox">
+    <div class="mh"><h1>Меню</h1><button class="x" id="menuX" aria-label="Закрыть">×</button></div>
+    <button class="mcard" id="menuModes"><b>Режим и сценарий</b><span>Начать заново: классика, песочница, большой взрыв, сценарии.</span></button>
+    <h2>Сохранения</h2>
+    <div id="saves"></div>
+    <div class="smsg" id="smsg"></div>
+    <h2>Настройки</h2>
+    <label class="set"><span>Музыка</span><input type="range" id="sMusic" min="0" max="100"><b id="sMusicV"></b></label>
+    <label class="set"><span>Звуки</span><input type="range" id="sSfx" min="0" max="100"><b id="sSfxV"></b></label>
+    <div class="set"><span>Графика</span><div class="seg" id="sGfx" style="flex:1"><button data-g="0">Низкая</button><button data-g="1">Средняя</button><button data-g="2">Высокая</button></div></div>
+    <label class="set"><span>Дальность мелочей</span><input type="range" id="sLod" min="25" max="300" step="5"><b id="sLodV"></b></label>
+    <p class="note">Планеты, диски и детали поверхности дальше этого расстояния от центра экрана не рисуются и считаются упрощённо. Они продолжают жить и становятся обычными, когда вы подлетаете. Графика влияет на частоту пикселей, частицы и фон.</p>
   </div>
 </div>
 <button class="bb" id="bbStart" hidden>Большой взрыв</button>
 
 <aside class="drawer panel" id="drawer" aria-label="Каталог объектов" aria-hidden="true">
   <div class="dh"><b>Каталог объектов</b><button class="x" id="dClose" aria-label="Закрыть каталог">×</button></div>
+  <div class="dtabs" id="dTabs" role="tablist"></div>
   <div class="dl" id="dList"></div>
   <div class="df">
     <button class="ghost" id="bCluster">Скопление</button>
     <button class="ghost danger" id="bClear">Очистить</button>
-    <button class="ghost" id="bModes">Режимы</button>
+    <button class="ghost" id="bModes">Меню</button>
   </div>
 </aside>
 
@@ -327,8 +391,15 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   var orbits = [], orbitsDirty = true;
   var nebs = [], selN = null, showNames = false;
 
+  var ST = { music: 50, sfx: 70, gfx: 2, lod: 120 };
+  try { var _s = JSON.parse(localStorage.getItem('sf_settings') || 'null'); if (_s) for (var _k in ST) if (typeof _s[_k] === 'number') ST[_k] = _s[_k]; } catch (e) {}
+  function saveSettings() { try { localStorage.setItem('sf_settings', JSON.stringify(ST)); } catch (e) {} }
+  var LODR = 1e9;
+  function lodNear(b) { return Math.hypot(b.x - cam.x, b.y - cam.y) < LODR; }
+  function lodFar(b) { return Math.hypot(b.x - cam.x, b.y - cam.y) > LODR * 1.2; }
+  function musicGain(i) { return ST.music / 100 * (i === 0 ? 0.5 : 1); }
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][ST.gfx]);
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   }
@@ -517,8 +588,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     try {
       var c = AU.ctx = new AC();
       AU.master = c.createGain(); AU.master.gain.value = AU.on ? 0.8 : 0; AU.master.connect(c.destination);
-      AU.music = c.createGain(); AU.music.gain.value = speedIdx === 0 ? 0.25 : 0.5; AU.music.connect(AU.master);
-      AU.sfx = c.createGain(); AU.sfx.gain.value = 0.7; AU.sfx.connect(AU.master);
+      AU.music = c.createGain(); AU.music.gain.value = musicGain(speedIdx); AU.music.connect(AU.master);
+      AU.sfx = c.createGain(); AU.sfx.gain.value = ST.sfx / 100; AU.sfx.connect(AU.master);
       var len = Math.floor(c.sampleRate * 2.8), buf = c.createBuffer(2, len, c.sampleRate);
       for (var ch = 0; ch < 2; ch++) { var d = buf.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
       AU.verb = c.createConvolver(); AU.verb.buffer = buf;
@@ -589,6 +660,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
   /* ---------- effects ---------- */
   function burst(x, y, n, spd, col, life, size, drag) {
+    n = Math.ceil(n * [0.35, 0.7, 1][ST.gfx]);
     for (var i = 0; i < n; i++) {
       var a = Math.random() * 6.2832, s = rnd(0.15, 1) * spd;
       parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * rnd(0.6, 1), max: life, size: size * rnd(0.6, 1.3), col: col, drag: drag });
@@ -724,6 +796,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 
   /* ---------- collisions ---------- */
   function merge(a, b) {
+    if (gameMode === 'quest' && quest) quest.cnt.merges++;
     var M = a.m + b.m;
     var x = (a.x * a.m + b.x * b.m) / M, y = (a.y * a.m + b.y * b.m) / M;
     var vx = (a.vx * a.m + b.vx * b.m) / M, vy = (a.vy * a.m + b.vy * b.m) / M;
@@ -942,6 +1015,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     for (i = 0; i < bodies.length; i++) {
       var b = bodies[i], t = b.type;
       if (t === 'bh' || t === 'bd') continue;
+      if (lodFar(b)) { b.lum = 1; continue; }
       var o = actOf(b), f = ensureFx(b, o), R = rad(b);
       for (k = 0; k < f.spots.length; k++) { var s = f.spots[k]; s.lon += f.rot * dt; s.life -= dt; if (s.life < 0) { s.lon = rnd(-1.6, 0); s.lat = rnd(-0.8, 0.8); s.life = rnd(10, 40); } }
       for (k = 0; k < f.cells.length; k++) f.cells[k].lon += f.rot * 0.3 * dt;
@@ -1016,7 +1090,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     if (c.metal > 0.5) return 'iron';
     return 'silicate';
   }
-  function pMass(p) { return 0.008 * p.r * p.r * p.r; }
+  function pMass(p) { return p.mm || 0.004 * p.r * p.r * p.r; }
   function setPolar(p) { p.a = Math.hypot(p.x, p.y); p.ang = Math.atan2(p.y, p.x); }
   function initOrbit(p, M, a, ang) {
     a = a === undefined ? p.a : a; ang = ang === undefined ? p.ang : ang;
@@ -1091,22 +1165,103 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
       }
     }
   }
+  function planAcc(b, M, list, nb) {
+    var i, j, p, q, x, y, r2, r3, ax, ay, dX, dY, d2, d3, R2, R3, n;
+    for (i = 0; i < list.length; i++) {
+      p = list[i]; x = p.x; y = p.y; r2 = x * x + y * y + 0.5; r3 = r2 * Math.sqrt(r2);
+      ax = -GP * M * x / r3; ay = -GP * M * y / r3;
+      for (j = 0; j < nb.length; j++) {
+        n = nb[j]; dX = n[0] - x; dY = n[1] - y; d2 = dX * dX + dY * dY + 25; d3 = d2 * Math.sqrt(d2); R2 = n[0] * n[0] + n[1] * n[1] + 25; R3 = R2 * Math.sqrt(R2);
+        ax += GP * n[2] * (dX / d3 - n[0] / R3); ay += GP * n[2] * (dY / d3 - n[1] / R3);
+      }
+      for (j = 0; j < list.length; j++) {
+        if (j === i) continue; q = list[j]; dX = q.x - x; dY = q.y - y; d2 = dX * dX + dY * dY + 1; d3 = d2 * Math.sqrt(d2);
+        ax += GP * pMass(q) * dX / d3; ay += GP * pMass(q) * dY / d3;
+      }
+      p.ax = ax; p.ay = ay;
+    }
+  }
+  function planetBurst(b, p, n) { burst(b.x + p.x, b.y + p.y, n, 35, p.col, 0.9, 1.6, 2); sfx('planet', b.x, b.y); }
+  function collidePlanets(b, p, q) {
+    var mp = pMass(p), mq = pMass(q), M = mp + mq, rv = Math.hypot(p.vx - q.vx, p.vy - q.vy), vc = Math.sqrt(GP * Math.max(b.m, 0.1) / Math.max(p.a, 5));
+    var cp = fullComp(p), cq = fullComp(q), c = {}, k, w = mq / M;
+    for (k = 0; k < CK.length; k++) c[CK[k]] = cp[CK[k]] * (1 - w) + cq[CK[k]] * w;
+    var A = MATN[p.mat], B = MATN[q.mat], merge = Math.random() < (rv < vc * 0.3 ? 0.8 : 0.4);
+    planetBurst(b, p, 12);
+    if (merge) {
+      var r = Math.cbrt(p.r * p.r * p.r + q.r * q.r * q.r), mat = matFromComp(c, r), oldMat = p.mat;
+      p.x = (p.x * mp + q.x * mq) / M; p.y = (p.y * mp + q.y * mq) / M; p.vx = (p.vx * mp + q.vx * mq) / M; p.vy = (p.vy * mp + q.vy * mq) / M;
+      p.col = mix(p.col, q.col, w); p.atm = (p.atm * mp + q.atm * mq) / M; p.r = r; p.comp = c; p.mat = mat;
+      if (mat !== oldMat) p.col = mix(MATCOL[mat], p.col, 0.4);
+      reclass(p); setPolar(p);
+      if (p.kind === 'rock') { p.atm *= 0.5; p.heat = 1; }
+      b.planets.splice(b.planets.indexOf(q), 1);
+      log('Планеты у звезды ' + nm(b) + ' столкнулись и слились: ' + A + ' + ' + B + ' → ' + MATN[mat], '#ffb98a');
+    } else {
+      var a = (p.a + q.a) / 2;
+      b.planets.splice(b.planets.indexOf(q), 1); b.planets.splice(b.planets.indexOf(p), 1);
+      addDisk(b, { kind: 'ring', rIn: a * 0.9, rOut: a * 1.1 + 4, col: mix(p.col, q.col, w), life: 60, n: 40, regen: { p: 0.25, M: M * 0.8, comp: c, a: a, dir: p.dir, col: mix(p.col, q.col, w) } });
+      log('Планеты у звезды ' + nm(b) + ' столкнулись и разлетелись в диск обломков', '#ffb98a');
+    }
+  }
+  function regenPlanet(b, g) {
+    var r = clamp(Math.cbrt(g.M / 0.004), 0.6, 3), np = makePlanet(b, g.a);
+    np.r = r; np.comp = g.comp; np.mat = matFromComp(g.comp, r); np.col = mix(MATCOL[np.mat], g.col, 0.5); np.dir = g.dir; np.atm = 0; np.heat = 0.6;
+    reclass(np); initOrbit(np, b.m, g.a, rnd(0, 6.2832)); b.planets.push(np);
+    log('Из диска у звезды ' + nm(b) + ' сформировалась новая планета (' + MATN[np.mat] + ')', '#9fe3a8');
+  }
+  function farPlanets(b, dt) {
+    var dA = discAmt(b), k, p, w, th, c, s, x, vx;
+    for (k = 0; k < b.planets.length; k++) {
+      p = b.planets[k]; w = (p.x * p.vy - p.y * p.vx) / (p.x * p.x + p.y * p.y); th = w * dt; c = Math.cos(th); s = Math.sin(th);
+      x = p.x * c - p.y * s; p.y = p.x * s + p.y * c; p.x = x; vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx;
+      setPolar(p); p.heat *= Math.exp(-dt * 0.15);
+      p.lava += ((p.kind === 'rock' ? Math.max(dA, p.heat) : 0) - p.lava) * (1 - Math.exp(-dt * 0.4));
+      if (p.kind === 'rock' && dA < 0.3) p.atm += (p.atmT - p.atm) * (1 - Math.exp(-dt * 0.1));
+    }
+  }
   function updatePlanets(dt) {
     for (var i = 0; i < bodies.length; i++) {
-      var b = bodies[i]; if (!b.planets || !b.planets.length) continue;
-      var big = b.type === 'sub' || b.type === 'giant' || b.type === 'wr' || b.type === 'hyper', R = big ? rad(b) : 0;
-      for (var k = b.planets.length - 1; k >= 0; k--) {
-        var p = b.planets[k];
-        p.ang += p.dir * Math.sqrt(G * Math.max(b.m, 0.1) / (p.a * p.a * p.a)) * 0.5 * dt;
-        var rockish = p.kind === 'rock', dA = discAmt(b);
-        p.lava += ((rockish ? dA : 0) - p.lava) * (1 - Math.exp(-dt * 0.4));
+      var b = bodies[i]; if (!b.planets || !b.planets.length || dt <= 0) continue;
+      if (lodFar(b)) { farPlanets(b, dt); continue; }
+      var M = Math.max(b.m, 0.1), nb = [], j, k, Y, dx, dy, list = b.planets, wmax = 0, steps, h, p, q;
+      for (j = 0; j < bodies.length; j++) {
+        Y = bodies[j]; if (Y === b || Y.m < 0.05) continue; dx = Y.x - b.x; dy = Y.y - b.y;
+        if (dx * dx + dy * dy < 400 * 400) nb.push([dx, dy, Y.m, Y.vx - b.vx, Y.vy - b.vy]);
+      }
+      for (k = 0; k < list.length; k++) wmax = Math.max(wmax, Math.sqrt(GP * M / Math.pow(Math.max(list[k].a, 4), 3)));
+      steps = clamp(Math.ceil(dt * wmax / 0.06), 1, 24); h = dt / steps;
+      planAcc(b, M, list, nb);
+      for (var s = 0; s < steps; s++) {
+        for (k = 0; k < list.length; k++) { p = list[k]; p.vx += p.ax * h / 2; p.vy += p.ay * h / 2; p.x += p.vx * h; p.y += p.vy * h; }
+        for (j = 0; j < nb.length; j++) { nb[j][0] += nb[j][3] * h; nb[j][1] += nb[j][4] * h; }
+        planAcc(b, M, list, nb);
+        for (k = 0; k < list.length; k++) { p = list[k]; p.vx += p.ax * h / 2; p.vy += p.ay * h / 2; }
+      }
+      var R = rad(b), dA = discAmt(b);
+      for (k = list.length - 1; k >= 0; k--) {
+        p = list[k]; setPolar(p);
+        var rockish = p.kind === 'rock';
+        p.heat *= Math.exp(-dt * 0.15);
+        p.lava += ((rockish ? Math.max(dA, p.heat) : 0) - p.lava) * (1 - Math.exp(-dt * 0.4));
         if (rockish && dA < 0.3) p.atm += (p.atmT - p.atm) * (1 - Math.exp(-dt * 0.1));
         if (rockish && b.fx && b.fx.flareT > 2.2 && p.a < 50 && p.atm > 0.02) p.atm *= 0.7;
         if (rockish && p.atm > 0.25 && !p.hadAtm) { p.hadAtm = true; if (!b.logAtm || performance.now() - b.logAtm > 2500) { b.logAtm = performance.now(); log('Планета у звезды ' + nm(b) + ' обзавелась атмосферой', '#9fd0ff'); } }
-        if (big && p.a < R * 0.95) {
-          burst(b.x + Math.cos(p.ang) * p.a, b.y + Math.sin(p.ang) * p.a, 10, 30, p.col, 0.8, 1.6, 2);
-          b.planets.splice(k, 1); sfx('planet', b.x, b.y);
+        if (!p.tr) p.tr = [];
+        var lt = p.tr[p.tr.length - 1];
+        if (!lt || Math.hypot(p.x - lt[0], p.y - lt[1]) > 2.2) { p.tr.push([p.x, p.y]); if (p.tr.length > 36) p.tr.shift(); }
+        if (p.a < R * 0.95) {
+          planetBurst(b, p, 10); list.splice(k, 1);
           if (!b.logSwallow || performance.now() - b.logSwallow > 2000) { b.logSwallow = performance.now(); log('Звезда ' + nm(b) + ' поглотила планету', '#ff8a5c'); }
+        } else if (p.a > 260) {
+          list.splice(k, 1); log('Планета покинула систему звезды ' + nm(b), '#cfd6ff');
+        }
+      }
+      for (k = 0; k < list.length; k++) {
+        p = list[k];
+        for (j = k + 1; j < list.length; j++) {
+          q = list[j];
+          if (Math.hypot(p.x - q.x, p.y - q.y) < (p.r + q.r) * 2.2) { collidePlanets(b, p, q); k = list.length; break; }
         }
       }
     }
@@ -1174,7 +1329,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   }
   function drawSurface(b, t) {
     var f = b.fx, R = rad(b), z = cam.z, i, k;
-    if (!f || R * z < 5 || b.type === 'bh' || b.type === 'bd') return;
+    if (!f || ST.gfx === 0 || R * z < 5 || b.type === 'bh' || b.type === 'bd') return;
     var o = actOf(b), x = b.x, y = b.y, base = (b.type === 'proto') ? [255, 170, 110] : stageColor(b);
     if (b.type === 'ns' || b.type === 'wd') base = [200, 220, 255];
     var big = R * z > 9;
@@ -1228,7 +1383,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     }
   }
   function drawMagneto(b, t) {
-    if ((b.type !== 'ns' && b.type !== 'wd') || cam.z < 0.5) return;
+    if ((b.type !== 'ns' && b.type !== 'wd') || cam.z < 0.5 || ST.gfx === 0) return;
     var R = rad(b), mg = b.type === 'ns', col = b.magnetar ? [255, 120, 220] : mg ? [120, 190, 255] : [150, 190, 255];
     if (b.type === 'wd' && !(b.fx && b.fx.hot)) return;
     var ang = t * (mg ? 3 : 1) + b.seed, L = R * (b.magnetar ? 9 : mg ? 6 : 4), i;
@@ -1314,7 +1469,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     var sb = selObj();
     for (var i = 0; i < bodies.length; i++) {
       var b = bodies[i];
-      if (!b.planets || !b.planets.length || !onScreen(b.x, b.y, 200)) continue;
+      if (!b.planets || !b.planets.length || !onScreen(b.x, b.y, 200) || !lodNear(b)) continue;
       for (var k = 0; k < b.planets.length; k++) {
         var p = b.planets[k], ux = Math.cos(p.ang), uy = Math.sin(p.ang), px = b.x + ux * p.a, py = b.y + uy * p.a, r = Math.max(p.r, 1.2 / cam.z);
         if ((cam.z > 0.9 || sb === b) && p.tr && p.tr.length > 2) { ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1 / cam.z; ctx.beginPath(); ctx.moveTo(b.x + p.tr[0][0], b.y + p.tr[0][1]); for (var tq = 1; tq < p.tr.length; tq++) ctx.lineTo(b.x + p.tr[tq][0], b.y + p.tr[tq][1]); ctx.lineTo(px, py); ctx.stroke(); }
@@ -1365,6 +1520,10 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     return n;
   }
   function formStars(n) {
+    var k0 = bodies.length; formStars0(n);
+    if (gameMode === 'quest' && quest) questBorn(bodies.slice(k0), n.kind);
+  }
+  function formStars0(n) {
     n.formed = true;
     var room = MAXB - bodies.length, i;
     if (room <= 0) { log(n.name + ' №' + n.id + ': нет места для новых звёзд', '#939cc4'); return; }
@@ -1455,6 +1614,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     b.idx = i; b.type = b.plan[i].type; b.stageAge = p * b.plan[i].dur; b.age = age + b.stageAge;
   }
   function addKind(it, x, y, vx, vy, m) {
+    if (gameMode === 'quest' && quest) { if (it.neb) quest.cnt.clouds++; else quest.cnt.made++; }
     if (it.neb) {
       shocks.push({ x: x, y: y, R: 40, t: 0, dur: 0.6, kind: 'flash', col: it.col });
       spawnNebula(x, y, vx, vy, m, it.Z, it.neb);
@@ -1610,7 +1770,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
       var y = ((n.y * H - cam.y * n.p * cam.z) % (H * 1.4) + H * 1.4) % (H * 1.4) - H * 0.2;
       glow(x, y, Math.max(W, H) * n.r, n.c, n.a);
     });
-    deco.forEach(function (d) {
+    if (ST.gfx > 0) deco.forEach(function (d) {
       var w = d.spr.width * d.s, ww = W + 240, hh = H + 240;
       var x = ((d.x * ww - cam.x * d.p * cam.z) % ww + ww) % ww - 120, y = ((d.y * hh - cam.y * d.p * cam.z) % hh + hh) % hh - 120;
       ctx.globalAlpha = d.a; ctx.drawImage(d.spr, x - w / 2, y - w / 2, w, w); ctx.globalAlpha = 1;
@@ -1829,6 +1989,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   }
 
   function draw(t) {
+    LODR = 0.5 * Math.hypot(W, H) / cam.z * ST.lod / 100;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#05060c'; ctx.fillRect(0, 0, W, H);
@@ -1869,10 +2030,9 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
       ctx.globalAlpha = b.lum === undefined ? 1 : b.lum;
       drawBody(b, t);
       ctx.globalAlpha = 1;
-      drawSurface(b, t); drawMagneto(b, t);
-      if (b.planets) drawProtoDisc(b, t);
+      if (lodNear(b)) { drawSurface(b, t); drawMagneto(b, t); if (b.planets) drawProtoDisc(b, t); }
       ctx.globalCompositeOperation = 'lighter';
-      if (b.disks) drawDisks(b);
+      if (b.disks && lodNear(b)) drawDisks(b);
     }
     drawPlanetsPass();
     ctx.globalCompositeOperation = 'lighter';
@@ -1947,7 +2107,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
       updateFx(dt);
       updateNebs(dt, sdt);
       var far = bodies.length;
-      bodies = bodies.filter(function (o) { return Math.abs(o.x) < 40000 && Math.abs(o.y) < 40000; });
+      var lim = gameMode === 'bigbang' ? 1e15 : 40000;
+      bodies = bodies.filter(function (o) { return Math.abs(o.x) < lim && Math.abs(o.y) < lim; });
       if ((bodies.length !== far || died) && !sel()) selId = null;
     } else if (orbitsDirty) {
       computeOrbits();
@@ -2073,18 +2234,86 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     for (k = 0; k < its.length; k++) its[k].classList.toggle('on', its[k].dataset.id === it.id);
     deselect(); updateMassUI();
   }
+  var catTab = 'all', GROUPS = ['Звёздные типы', 'Стадии жизни', 'Остатки', 'Туманности'];
+  function itemOpen(it) { return gameMode !== 'quest' || !!(quest && quest.unlocked[it.id]); }
+  function drawThumb(c, it) {
+    var S = 44, D = 2, g, cx = S / 2, cy = S / 2, col = it.col, k;
+    c.width = S * D; c.height = S * D; g = c.getContext('2d'); g.scale(D, D);
+    var bg = g.createRadialGradient(cx, cy, 2, cx, cy, S * 0.8); bg.addColorStop(0, '#10152b'); bg.addColorStop(1, '#04050b'); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+    var sd = it.id.length * 7 + it.n.length;
+    for (k = 0; k < 10; k++) { g.fillStyle = 'rgba(255,255,255,' + (0.2 + 0.1 * (k % 3)) + ')'; g.fillRect((k * 37 + sd * 13) % S, (k * 53 + sd * 7) % S, 1, 1); }
+    function gl(r, c2, a) { var gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, rgba(c2, a)); gr.addColorStop(1, rgba(c2, 0)); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.fill(); }
+    function ds(r, c2) { var gr = g.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r); gr.addColorStop(0, rgba(mix(c2, [255, 255, 255], 0.65), 1)); gr.addColorStop(1, rgba(c2, 1)); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.fill(); }
+    if (it.neb) {
+      if (it.neb === 'pn') {
+        gl(20, col, 0.25); g.strokeStyle = rgba(col, 0.8); g.lineWidth = 5; g.shadowColor = rgba(col, 1); g.shadowBlur = 8; g.beginPath(); g.arc(cx, cy, 11, 0, 6.2832); g.stroke(); g.shadowBlur = 0; ds(2.2, [230, 240, 255]);
+      } else if (it.neb === 'snr') {
+        gl(22, col, 0.22); g.strokeStyle = rgba(col, 0.7); g.lineWidth = 2.5; g.shadowColor = rgba(col, 1); g.shadowBlur = 6;
+        for (k = 0; k < 9; k++) { var a = k * 0.7, r1 = 8 + (k % 3) * 2.5, r2 = 15 + (k % 4) * 1.5; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a + 0.2) * r2, cy + Math.sin(a + 0.2) * r2); g.stroke(); }
+        g.shadowBlur = 0;
+      } else {
+        for (k = 0; k < 7; k++) { var aa = k * 0.9 + 0.4, rr = 6 + (k % 3) * 4; cx += Math.cos(aa) * rr * 0.5; cy += Math.sin(aa) * rr * 0.5; gl(10 + (k % 3) * 3, mix(col, [255, 160, 200], (k % 3) / 3), 0.34); cx = S / 2; cy = S / 2; }
+        gl(7, [255, 200, 210], 0.4);
+      }
+      return;
+    }
+    var m = it.m, r;
+    switch (it.st) {
+      case 'proto': gl(18, [255, 120, 70], 0.5); g.strokeStyle = 'rgba(255,170,110,0.5)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy, 16, 5, -0.3, 0, 6.2832); g.stroke(); ds(4, [255, 170, 110]); break;
+      case 'brown': gl(12, [170, 70, 90], 0.3); ds(6.5, [120, 45, 65]); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(cx - 6, cy - 1, 12, 2); break;
+      case 'ms': r = clamp(2.5 + 2.2 * Math.pow(m, 0.3), 3, 8); gl(r * 4.5, col, 0.55); ds(r, col); break;
+      case 'blue': gl(14, [150, 195, 255], 0.5); ds(3.6, [190, 215, 255]); break;
+      case 'sub': gl(18, col, 0.4); ds(8, col); break;
+      case 'giant': gl(21, col, 0.4); ds(11, col); g.fillStyle = 'rgba(80,10,0,0.25)'; for (k = 0; k < 5; k++) { g.beginPath(); g.arc(cx + Math.cos(k * 1.7) * 5, cy + Math.sin(k * 2.3) * 5, 2.4, 0, 6.2832); g.fill(); } break;
+      case 'wr': gl(21, [160, 190, 255], 0.5); g.strokeStyle = 'rgba(180,210,255,0.55)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 14, 0, 6.2832); g.stroke(); ds(4.5, [210, 225, 255]); break;
+      case 'hyper': gl(24, col, 0.5); ds(13, col); gl(9, [255, 245, 200], 0.6); break;
+      case 'wd': gl(12, [180, 210, 255], 0.5); ds(3.4, [225, 238, 255]); break;
+      case 'bd': ds(3.6, [38, 34, 48]); g.strokeStyle = 'rgba(120,110,150,0.4)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, 5, 0, 6.2832); g.stroke(); break;
+      case 'ns': case 'mag': {
+        var nc = it.st === 'mag' ? [255, 130, 230] : [111, 240, 255]; gl(14, nc, 0.4);
+        g.save(); g.translate(cx, cy); g.rotate(-0.7);
+        var bm = g.createLinearGradient(-20, 0, 20, 0); bm.addColorStop(0, rgba(nc, 0)); bm.addColorStop(0.5, rgba(nc, 0.85)); bm.addColorStop(1, rgba(nc, 0)); g.fillStyle = bm; g.fillRect(-20, -1, 40, 2);
+        if (it.st === 'mag') { g.strokeStyle = rgba(nc, 0.5); g.lineWidth = 1; for (k = 1; k < 4; k++) { g.beginPath(); g.ellipse(0, 0, 6 + k * 3, 3 + k * 2.5, 1.57, 0, 6.2832); g.stroke(); } }
+        g.restore(); ds(2.7, [225, 250, 255]); break;
+      }
+      case 'bh':
+        gl(20, [255, 160, 70], 0.3); g.strokeStyle = 'rgba(255,190,110,0.85)'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, 16, 4, -0.3, 0, 6.2832); g.stroke();
+        g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, 7, 0, 6.2832); g.fill(); g.strokeStyle = 'rgba(255,225,170,0.95)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, 7.4, 0, 6.2832); g.stroke(); break;
+      default: ds(5, col);
+    }
+  }
+  function applyCatFilter() {
+    var kids = $('dList').children, k, el;
+    for (k = 0; k < kids.length; k++) {
+      el = kids[k];
+      if (el.classList.contains('gh')) el.hidden = catTab !== 'all' && el.dataset.g !== catTab;
+      else { el.hidden = catTab !== 'all' && el.dataset.g !== catTab; var it = ITEMS.filter(function (x) { return x.id === el.dataset.id; })[0]; el.classList.toggle('lock', !itemOpen(it)); }
+    }
+    Array.prototype.forEach.call($('dTabs').children, function (t) { t.classList.toggle('on', t.dataset.g === catTab); });
+  }
   function buildCatalog() {
-    var list = $('dList'), lastG = '';
+    var list = $('dList'), tabs = $('dTabs'), lastG = '';
+    list.textContent = ''; tabs.textContent = '';
+    [['all', 'Всё']].concat(GROUPS.map(function (g) { return [g, g]; })).forEach(function (p) {
+      var t = document.createElement('button'); t.className = 'dtab'; t.dataset.g = p[0]; t.textContent = p[1]; t.setAttribute('role', 'tab');
+      t.addEventListener('click', function () { catTab = p[0]; applyCatFilter(); list.scrollTop = 0; });
+      tabs.appendChild(t);
+    });
     ITEMS.forEach(function (it) {
-      if (it.g !== lastG) { var h = document.createElement('div'); h.className = 'gh'; h.textContent = it.g; list.appendChild(h); lastG = it.g; }
-      var b = document.createElement('button'); b.className = 'item'; b.dataset.id = it.id;
-      var dot = document.createElement('i'); dot.style.background = 'rgb(' + it.col.join(',') + ')';
+      var grp = it.g === 'Звёзды' ? 'Звёздные типы' : it.g; it.tab = grp;
+      if (it.g !== lastG) { var h = document.createElement('div'); h.className = 'gh'; h.textContent = it.g; h.dataset.g = grp; list.appendChild(h); lastG = it.g; }
+      var b = document.createElement('button'); b.className = 'item'; b.dataset.id = it.id; b.dataset.g = grp;
+      var th = document.createElement('canvas'); th.className = 'th'; drawThumb(th, it);
       var tx = document.createElement('span'), nb = document.createElement('b'), sm = document.createElement('small');
       nb.textContent = it.n; sm.textContent = it.d; tx.appendChild(nb); tx.appendChild(sm);
-      b.appendChild(dot); b.appendChild(tx);
-      b.addEventListener('click', function () { chooseItem(it); toggleDrawer(false); });
+      b.appendChild(th); b.appendChild(tx);
+      b.addEventListener('click', function () {
+        if (!itemOpen(it)) { log('Закрыто. Выполняйте задания, чтобы открыть новые объекты.', '#ff7b7b'); return; }
+        chooseItem(it); toggleDrawer(false);
+      });
       list.appendChild(b);
     });
+    applyCatFilter();
   }
   $('bCat').addEventListener('click', function () { toggleDrawer(!drawerOpen); });
   $('dClose').addEventListener('click', function () { toggleDrawer(false); });
@@ -2102,7 +2331,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     var bs = $('speed').children;
     for (var k = 0; k < bs.length; k++) bs[k].classList.toggle('on', k === speedIdx);
     $('clockBox').classList.toggle('paused', i === 0);
-    if (AU.ctx) AU.music.gain.setTargetAtTime(i === 0 ? 0.25 : 0.5, AU.ctx.currentTime, 0.5);
+    if (AU.ctx) AU.music.gain.setTargetAtTime(musicGain(i), AU.ctx.currentTime, 0.5);
     $('clockLbl').textContent = i === 0 ? 'Время симуляции · пауза' : 'Время симуляции';
   }
   $('speed').addEventListener('click', function (e) {
@@ -2226,6 +2455,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
   var HINTS = {
     classic: 'Коснитесь неба, чтобы зажечь звезду. Оттяните и отпустите, чтобы запустить её по орбите.',
     sandbox: 'Пустая карта. Выберите объект в «Каталоге», поставьте его, а потом коснитесь и измените массу.',
+    quest: 'Режим развития: выполняйте задания сверху, чтобы открывать новые объекты. Начните с «Каталога» → облако газа.',
     bigbang: 'Нажмите «Большой взрыв». Газ разлетится, из него родятся первые звёзды, а карта будет расширяться.'
   };
   function resetWorld() {
@@ -2233,10 +2463,59 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     simT = 0; selId = null; selN = null; follow = false; flash = 0; shake = 0; bbAuto = false;
     $('log').textContent = ''; EVLOG.length = 0; if (!$('evp').hidden) renderEv();
   }
-  function startMode(m) {
+  var SC_HINT = { solar: 'Солнечная система. Коснитесь планеты или звезды, чтобы изучить её.', cluster: 'Малое скопление: звёзды будут сближаться и сливаться.', galaxy: 'Малая галактика. Отдалите камеру, чтобы увидеть рукава.' };
+  function solarPlanet(b, a, mat, r, col, mm, atmT, atmCol, ring) {
+    var p = makePlanet(b, a);
+    p.mat = mat; p.r = r; p.col = col; p.comp = null; reclass(p);
+    p.atmT = atmT; p.atmCol = atmCol; p.atm = atmT; p.ring = !!ring; p.mm = mm; p.dir = 1; p.lava = 0; p.heat = 0;
+    initOrbit(p, b.m, a, rnd(0, 6.2832));
+    return p;
+  }
+  function buildScenario(k) {
+    var i;
+    if (k === 'solar') {
+      var sun = addStar(0, 0, 0, 0, 1); jumpTo(sun, 'ms', 0.46, 1);
+      sun.planets = [
+        solarPlanet(sun, 20, 'iron', 0.6, [150, 135, 125], 0.0002, 0.03, [200, 190, 180], false),
+        solarPlanet(sun, 28, 'silicate', 1.0, [225, 190, 120], 0.001, 0.9, [235, 190, 110], false),
+        solarPlanet(sun, 38, 'ocean', 1.05, [60, 120, 200], 0.001, 0.6, [140, 195, 255], false),
+        solarPlanet(sun, 50, 'silicate', 0.75, [190, 105, 75], 0.0002, 0.1, [255, 190, 150], false),
+        solarPlanet(sun, 88, 'gas', 2.8, [225, 180, 125], 0.01, 1, [240, 215, 170], false),
+        solarPlanet(sun, 118, 'gas', 2.4, [225, 205, 150], 0.004, 1, [240, 225, 180], true),
+        solarPlanet(sun, 150, 'neptune', 1.5, [140, 215, 225], 0.0015, 0.8, [150, 215, 235], false),
+        solarPlanet(sun, 180, 'neptune', 1.5, [70, 110, 225], 0.0015, 0.8, [110, 160, 255], false)
+      ];
+      addDisk(sun, { kind: 'ring', rIn: 62, rOut: 76, col: [170, 160, 150], life: 1e12, n: 70 });
+      cam.z = clamp(Math.min(W, H * 0.55) / 440, 0.3, 2);
+      log('Солнечная система: Солнце и восемь планет', '#ffd479');
+    } else if (k === 'cluster') {
+      genPlanetsNext = true; spawnCluster(0, 0, 10); genPlanetsNext = false;
+      cam.z = clamp(Math.min(W, H * 0.6) / 700, 0.2, 1.4);
+    } else if (k === 'galaxy') {
+      var bh = addStar(0, 0, 0, 0, 1); jumpTo(bh, 'bh', 0, 130);
+      var rs = [];
+      for (i = 0; i < 90; i++) rs.push(140 + Math.pow(Math.random(), 0.85) * 1050);
+      rs.sort(function (p, q) { return p - q; });
+      var enc = bh.m;
+      rs.forEach(function (r, j) {
+        var ang = (j % 2) * Math.PI + 2.3 * Math.log(r / 100) + rnd(-0.28, 0.28), m = imf();
+        enc += m;
+        var v = Math.sqrt(G * enc / r) * rnd(0.93, 1);
+        var nb = addStar(Math.cos(ang) * r, Math.sin(ang) * r, -Math.sin(ang) * v, Math.cos(ang) * v, m);
+        if (nb && Math.random() < 0.3) genPlanets(nb);
+      });
+      for (i = 0; i < 6; i++) {
+        var rr = rnd(350, 950), aa = (i % 2) * Math.PI + 2.3 * Math.log(rr / 100) + rnd(-0.3, 0.3), vv = Math.sqrt(G * (bh.m + 40) / rr) * 0.95;
+        spawnNebula(Math.cos(aa) * rr, Math.sin(aa) * rr, -Math.sin(aa) * vv, Math.cos(aa) * vv, rnd(6, 14), 0.03, 'cloud', true);
+      }
+      cam.z = clamp(Math.min(W, H * 0.7) / 2400, 0.08, 1);
+      log('Малая галактика: чёрная дыра, рукава, газовые облака', '#b98cff');
+    }
+  }
+  function startMode(m, scen) {
     gameMode = m; resetWorld();
     $('modes').hidden = true; $('bbStart').hidden = m !== 'bigbang';
-    $('hint').classList.remove('gone'); $('hintP').textContent = HINTS[m];
+    $('hint').classList.remove('gone'); $('hintP').textContent = scen ? SC_HINT[scen] : HINTS[m];
     bbWait = m === 'bigbang';
     cam.x = 0; cam.y = 0;
     if (m === 'bigbang') { MAP = 120; cam.z = 2.2; speedIdx = 1; setSpeed(0, true); }
@@ -2244,9 +2523,10 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
       MAP = 3000;
       if (speedIdx === 0) setSpeed(lastSpeed || 1, true);
       if (m === 'classic') { cam.z = clamp(Math.min(W, H * 0.6) / 920, 0.2, 1.1); genPlanetsNext = true; spawnCluster(0, 0, 18); genPlanetsNext = false; }
-      else cam.z = 0.6;
+      else { cam.z = 0.6; if (scen) buildScenario(scen); }
     }
-    chooseItem(ITEMS[0]); syncPanels(); updateStats();
+    quest = m === 'quest' ? newQuest() : null; $('quest').hidden = m !== 'quest'; qFlashUntil = 0; applyCatFilter();
+    chooseItem(ITEMS.filter(itemOpen)[0]); renderQuest(); syncPanels(); updateStats();
   }
   function bigBang() {
     bbWait = false; $('bbStart').hidden = true; hideHint();
@@ -2301,25 +2581,195 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
     var a = b.planets.length ? b.planets[b.planets.length - 1].a + rnd(18, 30) : baseR(b.m0) * 1.6 + rnd(14, 24);
     b.planets.push(makePlanet(b, a));
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (c) { c.addEventListener('click', function () { audioInit(); startMode(c.dataset.m); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.mcard[data-m]'), function (c) { c.addEventListener('click', function () { guard(function () { audioInit(); startMode(c.dataset.m); }); }); });
   $('bbStart').addEventListener('click', bigBang);
   function toggleEv(on) { $('evp').hidden = !on; $('bEv').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) renderEv(); }
   $('bEv').addEventListener('click', function () { toggleEv($('evp').hidden); });
   $('evX').addEventListener('click', function () { toggleEv(false); });
-  $('bModes').addEventListener('click', function () { toggleDrawer(false); $('modes').hidden = false; });
+  $('bModes').addEventListener('click', function () { toggleDrawer(false); openMenu(); });
+
+  /* ---------- development mode: quests ---------- */
+  var quest = null, qFlashUntil = 0, qFlashText = '', qLast = '';
+  function newQuest() { return { i: 0, unlocked: { cloud: 1 }, cnt: { clouds: 0, born: 0, made: 0, evolved: 0, wd: 0, ns: 0, bh: 0, merges: 0, born2: 0 }, done: false }; }
+  function itemFor(m) { return m < 0.5 ? 'red' : m < 0.8 ? 'orange' : m < 1.3 ? 'yellow' : m < 8 ? 'bw' : m < 40 ? 'bgiant' : 'bsuper'; }
+  function itemName(id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; return it ? it.n : id; }
+  var QUESTS = [
+    { t: 'Создайте облако газа: «Каталог» → «Туманности» → «Молекулярное облако».', check: function (q) { return q.cnt.clouds >= 1; }, reward: [], rt: 'Облако создано. Подождите, пока оно родит звезду.' },
+    { t: 'Дождитесь, пока из облака сформируется звезда.', check: function (q) { return q.cnt.born >= 1; }, reward: [], rt: 'Из облака родилась звезда, и вы получили её тип.' },
+    { t: 'Создайте три звезды из каталога.', prog: function (q) { return Math.min(3, q.cnt.made) + '/3'; }, check: function (q) { return q.cnt.made >= 3; }, reward: ['star', 'proto', 'brown', 'red', 'orange', 'yellow'], rt: 'Открыты обычные звёзды и протозвезда.' },
+    { t: 'Дождитесь, пока звезда покинет главную последовательность.', check: function (q) { return q.cnt.evolved >= 1; }, reward: ['sub', 'giant', 'blue', 'ceph', 'mira', 'bw'], rt: 'Открыты стадии жизни и бело-голубая звезда.' },
+    { t: 'Получите белый карлик: звезда должна дожить до конца.', check: function (q) { return q.cnt.wd >= 1; }, reward: ['wd', 'bd', 'pn', 'bgiant', 'rsuper'], rt: 'Открыты белый карлик, планетарная туманность и массивные звёзды.' },
+    { t: 'Получите нейтронную звезду: нужна звезда от 8 масс Солнца.', check: function (q) { return q.cnt.ns >= 1; }, reward: ['ns', 'mag', 'snr', 'bsuper'], rt: 'Открыты нейтронная звезда, магнетар и остаток сверхновой.' },
+    { t: 'Получите чёрную дыру.', check: function (q) { return q.cnt.bh >= 1; }, reward: ['bh', 'wr', 'hyper'], rt: 'Открыты чёрная дыра, звезда Вольфа-Райе и гипергигант.' },
+    { t: 'Слейте две звезды в одну.', check: function (q) { return q.cnt.merges >= 1; }, reward: [], rt: 'Слияние получилось.' },
+    { t: 'Получите второе поколение: звезда из остатков умершей звезды.', check: function (q) { return q.cnt.born2 >= 1; }, reward: [], rt: 'Новая звезда родилась из праха старой.' },
+    { t: 'Вырастите систему: звезда с тремя планетами.', check: function () { return bodies.some(function (b) { return b.planets && b.planets.length >= 3; }); }, reward: [], rt: 'Планетная система собрана.' },
+    { t: 'Соберите 30 объектов одновременно.', prog: function () { return Math.min(30, bodies.length) + '/30'; }, check: function () { return bodies.length >= 30; }, reward: ['*'], rt: 'Вы прошли режим развития. Открыты все объекты.' }
+  ];
+  function unlockItem(id) { if (id === '*') ITEMS.forEach(function (it) { quest.unlocked[it.id] = 1; }); else quest.unlocked[id] = 1; }
+  function questBorn(list, kind) {
+    var q = quest; if (!q) return;
+    list.forEach(function (b) {
+      q.cnt.born++; if (kind !== 'cloud') q.cnt.born2++;
+      var id = itemFor(b.m0);
+      if (!q.unlocked[id]) { unlockItem(id); log('Получена звезда: ' + itemName(id), '#9fe3a8'); applyCatFilter(); }
+    });
+  }
+  function completeQuest(Q) {
+    var q = quest;
+    Q.reward.forEach(unlockItem);
+    q.i++; if (q.i >= QUESTS.length) q.done = true;
+    qFlashText = '✓ ' + Q.rt; qFlashUntil = performance.now() + 4500;
+    log('Задание выполнено. ' + Q.rt, '#9fe3a8'); sfx('pn', cam.x, cam.y);
+    applyCatFilter();
+  }
+  function renderQuest() {
+    var box = $('quest'); box.hidden = gameMode !== 'quest' || !quest; if (box.hidden) return;
+    var n, t;
+    if (performance.now() < qFlashUntil) { n = 'Награда'; t = qFlashText; }
+    else if (quest.done) { n = 'Режим пройден'; t = 'Все задания выполнены. Играйте свободно: открыты все объекты.'; }
+    else { var Q = QUESTS[quest.i]; n = 'Задание ' + (quest.i + 1) + ' из ' + QUESTS.length; t = Q.t + (Q.prog ? ' (' + Q.prog(quest) + ')' : ''); }
+    if (n + t !== qLast) { qLast = n + t; $('qn').textContent = n; $('qt').textContent = t; }
+  }
+  function questTick() {
+    var q = quest; if (!q) return; var c = q.cnt;
+    bodies.forEach(function (b) {
+      if (b.type === 'ms') b.sawMs = 1;
+      if (!b.sawMs) return;
+      if (b.type !== 'ms' && b.type !== 'proto' && !b.cEv) { b.cEv = 1; c.evolved++; }
+      if (b.type === 'wd' && !b.cWd) { b.cWd = 1; c.wd++; }
+      if (b.type === 'ns' && !b.cNs) { b.cNs = 1; c.ns++; }
+      if (b.type === 'bh' && !b.cBh) { b.cBh = 1; c.bh++; }
+    });
+    if (!q.done) { var Q = QUESTS[q.i]; if (Q && Q.check(q)) completeQuest(Q); }
+    renderQuest();
+  }
+  function openLeave(next) {
+    var box = $('leaveB'); box.textContent = '';
+    var mk = function (title, sub, fn, cls) {
+      var b = document.createElement('button'); b.className = cls || 'mcard';
+      var t = document.createElement('b'); t.textContent = title; b.appendChild(t);
+      if (sub) { var s2 = document.createElement('span'); s2.textContent = sub; b.appendChild(s2); }
+      b.addEventListener('click', fn); box.appendChild(b);
+    };
+    ['1', '2', '3', '4'].forEach(function (sl) {
+      var m = metaOf(sl);
+      mk('Сохранить в слот ' + sl, m ? 'Заменит: ' + metaText(m) : 'Пусто', function () {
+        if (saveSlot(sl)) { $('leave').hidden = true; next(); } else { box.firstChild.querySelector('b').textContent = 'Не удалось сохранить. Попробуйте другой слот.'; }
+      });
+    });
+    mk('Выйти без сохранения', '', function () { $('leave').hidden = true; next(); }, 'ghost danger');
+    mk('Отмена', '', function () { $('leave').hidden = true; }, 'ghost');
+    $('leave').hidden = false;
+  }
+  function guard(next) {
+    if (gameMode === 'quest' && quest && (bodies.length || nebs.length || quest.i > 0)) openLeave(next);
+    else next();
+  }
+
+  /* ---------- saves and settings ---------- */
+  var SLOTS = ['auto', '1', '2', '3', '4'], SKIP = { trail: 1, fx: 1, pd: 1, pdT: 1, pdFl: 1, tr: 1, parts: 1, lum: 1 };
+  var MODE_N = { quest: 'Развитие', classic: 'Классика', sandbox: 'Песочница', bigbang: 'Большой взрыв' };
+  function snapshot() {
+    return JSON.stringify({ v: 1, mode: gameMode, MAP: MAP, simT: simT, nextId: nextId, speed: speedIdx, last: lastSpeed, cam: { x: cam.x, y: cam.y, z: cam.z }, bbWait: bbWait, q: quest, bodies: bodies, nebs: nebs },
+      function (k, v) { return SKIP[k] ? undefined : v; });
+  }
+  function saveSlot(sl) {
+    try {
+      localStorage.setItem('sf_save_' + sl, snapshot());
+      localStorage.setItem('sf_meta_' + sl, JSON.stringify({ mode: gameMode, simT: simT, n: bodies.length, ts: Date.now() }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function metaOf(sl) { try { return JSON.parse(localStorage.getItem('sf_meta_' + sl) || 'null'); } catch (e) { return null; } }
+  function loadSlot(sl) {
+    var o;
+    try { o = JSON.parse(localStorage.getItem('sf_save_' + sl)); } catch (e) { return false; }
+    if (!o || !o.bodies) return false;
+    resetWorld();
+    gameMode = o.mode; MAP = o.MAP; simT = o.simT; nextId = o.nextId; bodies = o.bodies; nebs = o.nebs || [];
+    bodies.forEach(function (b) {
+      b.trail = [];
+      if (b.disks) { var ds = b.disks; b.disks = []; ds.forEach(function (d) { addDisk(b, d); }); }
+    });
+    cam.x = o.cam.x; cam.y = o.cam.y; cam.z = o.cam.z;
+    bbWait = !!o.bbWait; bbAuto = gameMode === 'bigbang' && !bbWait;
+    quest = gameMode === 'quest' ? (o.q || newQuest()) : null; $('quest').hidden = gameMode !== 'quest';
+    $('bbStart').hidden = !(gameMode === 'bigbang' && bbWait);
+    $('modes').hidden = true; $('menu').hidden = true; hideHint();
+    speedIdx = 1; lastSpeed = o.last || 1; setSpeed(o.speed === 0 ? 0 : (o.speed || 1), true);
+    orbitsDirty = true; applyCatFilter(); chooseItem(ITEMS.filter(itemOpen)[0]); renderQuest(); syncPanels(); updateStats();
+    return true;
+  }
+  function metaText(m) { return MODE_N[m.mode] + ' · ' + fmtMyr(m.simT) + ' · объектов: ' + m.n + ' · ' + new Date(m.ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  function smsg(t) { $('smsg').textContent = t; }
+  function renderAllSaves() { renderSaves($('saves'), true); renderSaves($('saves2'), false); }
+  function renderSaves(box, canSave) {
+    box.textContent = '';
+    SLOTS.forEach(function (sl) {
+      var m = metaOf(sl), row = document.createElement('div'), info = document.createElement('div'), t = document.createElement('b'), d = document.createElement('span');
+      row.className = 'srow'; info.className = 'sinfo';
+      t.textContent = sl === 'auto' ? 'Автосохранение' : 'Слот ' + sl; d.textContent = m ? metaText(m) : 'Пусто';
+      info.appendChild(t); info.appendChild(d); row.appendChild(info);
+      var btn = function (label, fn, dis) { var bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = label; bt.disabled = !!dis; bt.addEventListener('click', fn); row.appendChild(bt); };
+      if (sl !== 'auto' && canSave) btn('Сохр.', function () { smsg(saveSlot(sl) ? 'Сохранено в слот ' + sl : 'Не удалось сохранить: нет места или хранилище недоступно'); renderAllSaves(); });
+      btn('Загр.', function () { guard(function () { smsg(loadSlot(sl) ? '' : 'Не удалось загрузить'); renderAllSaves(); }); }, !m);
+      if (sl !== 'auto' && canSave) btn('✕', function () { try { localStorage.removeItem('sf_save_' + sl); localStorage.removeItem('sf_meta_' + sl); } catch (e) {} renderAllSaves(); }, !m);
+      box.appendChild(row);
+    });
+  }
+  function refreshContinue() { renderSaves($('saves2'), false); }
+  function syncSettingsUI() {
+    $('sMusic').value = ST.music; $('sMusicV').textContent = ST.music + '%';
+    $('sSfx').value = ST.sfx; $('sSfxV').textContent = ST.sfx + '%';
+    $('sLod').value = ST.lod; $('sLodV').textContent = ST.lod + '%';
+    Array.prototype.forEach.call($('sGfx').children, function (b) { b.classList.toggle('on', +b.dataset.g === ST.gfx); });
+  }
+  function openMenu() { renderAllSaves(); syncSettingsUI(); smsg(''); $('menu').hidden = false; }
+  $('menuX').addEventListener('click', function () { $('menu').hidden = true; });
+  $('menuModes').addEventListener('click', function () { $('menu').hidden = true; refreshContinue(); $('modesBack').hidden = false; $('modes').hidden = false; });
+  $('modesBack').addEventListener('click', function () { $('modes').hidden = true; });
+  $('mMenu').addEventListener('click', openMenu);
+  Array.prototype.forEach.call(document.querySelectorAll('.mcard[data-s]'), function (c) { c.addEventListener('click', function () { guard(function () { audioInit(); startMode('sandbox', c.dataset.s); }); }); });
+  $('sMusic').addEventListener('input', function (e) { ST.music = +e.target.value; $('sMusicV').textContent = ST.music + '%'; saveSettings(); if (AU.ctx) AU.music.gain.setTargetAtTime(musicGain(speedIdx), AU.ctx.currentTime, 0.1); });
+  $('sSfx').addEventListener('input', function (e) { ST.sfx = +e.target.value; $('sSfxV').textContent = ST.sfx + '%'; saveSettings(); if (AU.ctx) AU.sfx.gain.value = ST.sfx / 100; });
+  $('sLod').addEventListener('input', function (e) { ST.lod = +e.target.value; $('sLodV').textContent = ST.lod + '%'; saveSettings(); });
+  Array.prototype.forEach.call($('sGfx').children, function (b) { b.addEventListener('click', function () { ST.gfx = +b.dataset.g; saveSettings(); syncSettingsUI(); resize(); }); });
+  function autosave() { if ($('modes').hidden && (bodies.length || nebs.length)) saveSlot('auto'); }
+  setInterval(autosave, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) autosave(); });
 
   /* ---------- start ---------- */
-  cam.z = 0.6;
+  cam.z = 0.6; refreshContinue();
   buildCatalog(); chooseItem(ITEMS[0]); syncPanels(); updateStats();
 
   var last = performance.now(), uiT = 0;
+  var errCount = 0, sanT = 0;
+  function sanitizeWorld() {
+    var ok = function (v) { return isFinite(v); }, n0 = bodies.length;
+    bodies = bodies.filter(function (b) { return ok(b.x) && ok(b.y) && ok(b.vx) && ok(b.vy) && ok(b.m) && b.m > 0; });
+    bodies.forEach(function (b) { if (b.planets) b.planets = b.planets.filter(function (p) { return ok(p.x) && ok(p.y) && ok(p.vx) && ok(p.vy) && ok(p.r); }); });
+    nebs = nebs.filter(function (n) { return ok(n.x) && ok(n.y) && ok(n.gas); });
+    if (bodies.length !== n0 && !sel()) selId = null;
+  }
   function frame(now) {
-    var dt = Math.min(0.05, (now - last) / 1000); last = now;
-    update(dt);
-    draw(now / 1000);
-    uiT += dt;
-    if (uiT > 0.25) { uiT = 0; updateStats(); updateCard(); if (!selAny() && !$('card').hidden) syncPanels(); }
     requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    try {
+      update(dt);
+      draw(now / 1000);
+      uiT += dt; sanT += dt;
+      if (uiT > 0.25) { uiT = 0; updateStats(); updateCard(); if (!selAny() && !$('card').hidden) syncPanels(); if (gameMode === 'quest') questTick(); }
+      if (sanT > 2) { sanT = 0; sanitizeWorld(); }
+      if (errCount > 0) errCount--;
+    } catch (e) {
+      errCount += 2;
+      try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); } catch (e2) {}
+      if (errCount <= 2 || errCount % 100 === 0) { try { console.error(e); log('Сбой в симуляции (' + (e && e.message) + '). Игра продолжает работу.', '#ff7b7b'); } catch (e3) {} }
+      sanitizeWorld();
+      if (errCount > 60) { bodies.forEach(function (b) { b.fx = null; b.pd = null; }); parts.length = 0; shocks.length = 0; }
+      if (errCount > 200) { bodies.forEach(function (b) { b.disks = null; if (b.planets) b.planets = []; }); errCount = 0; }
+    }
   }
   requestAnimationFrame(frame);
 })();
